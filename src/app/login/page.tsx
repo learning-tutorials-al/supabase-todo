@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Activity, useState } from 'react';
 import { LoginForm } from './login-form';
 import { SignUpForm } from './signup-form';
 
@@ -34,8 +34,12 @@ export default function LoginPage() {
             Sign Up
           </button>
         </div>
-
-        {mode === 'signin' ? <LoginForm /> : <SignUpForm />}
+        <Activity mode={mode === 'signin' ? 'visible' : 'hidden'}>
+          <LoginForm />
+        </Activity>
+        <Activity mode={mode !== 'signin' ? 'visible' : 'hidden'}>
+          <SignUpForm />
+        </Activity>
       </div>
     </div>
   );

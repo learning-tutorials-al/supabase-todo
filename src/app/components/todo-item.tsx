@@ -1,4 +1,6 @@
 'use client';
+import { toogleTodo, deleteTodo } from "../actions/todos";
+import { useOptimistic, useTransition } from "react";
 
 type TodoItemProps = {
   id: string;
@@ -7,18 +9,35 @@ type TodoItemProps = {
 };
 
 export function TodoItem({ id, title, completed }: TodoItemProps) {
+  const [isPending, startTransition] = useTransition();
+  const [optimisticCompleted, updateOptimisticComplited] = useOptimistic(completed);
+
+  function handleDeleteTodo() {
+    startTransition(async () => {
+      await deleteTodo(id);
+    })
+  }
+
+  function handleToogleTodo() {
+    startTransition( async () => {
+      updateOptimisticComplited(!optimisticCompleted);
+      await toogleTodo(id);
+    })
+  }
+
   return (
     <div
-      className={`flex items-center gap-3 p-4 bg-gray-600 border border-gray-800 rounded-md transition-opacity opacity-100`}
+      className={`flex items-center gap-3 p-4 bg-gray-600 border border-gray-800 rounded-md transition-opacity
+        ${isPending ? 'opacity-50' : 'opacity-100'}`}
     >
-      <form>
-        <button type="submit" className="flex-shrink-0">
+      <form action={handleToogleTodo}>
+        <button type="submit" className="flex-shrink-0" disabled={isPending}>
           <div
             className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors bg-blue-600 border-blue-600 ${
-              completed ? 'bg-blue-600 border-blue-600' : 'border-gray-300'
+              optimisticCompleted ? 'bg-blue-600 border-blue-600' : 'border-gray-300'
             }`}
           >
-            {completed && (
+            {optimisticCompleted && (
               <svg
                 className="w-3 h-3 text-white"
                 fill="none"
@@ -39,16 +58,17 @@ export function TodoItem({ id, title, completed }: TodoItemProps) {
 
       <span
         className={`flex-1 transition-all ${
-          completed ? 'line-through text-gray-400' : ''
+          optimisticCompleted ? 'line-through text-gray-400' : ''
         }`}
       >
         {title}
       </span>
 
-      <form>
+      <form action={handleDeleteTodo}>
         <button
           type="submit"
           className="text-red-600 hover:text-red-800 text-sm disabled:opacity-50"
+          disabled={isPending}
         >
           Delete
         </button>
